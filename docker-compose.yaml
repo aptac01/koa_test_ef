@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      INDOCKER: true
+    volumes:
+      - .:/app
+    networks:
+      - koa-network
+    depends_on:
+      - db
+#    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - koa-network
+    ports:
+      - 33060:3306
+
+networks:
+  koa-network:
+    driver: bridge
+
+volumes:
+  db_data:
